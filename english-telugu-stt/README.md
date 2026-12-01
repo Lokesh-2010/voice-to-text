@@ -28,3 +28,30 @@ Normalization statistics and vocabulary are learned from TRAIN. The optional lan
 ## Local experiment results
 
 The local experiment used 47 TRAIN and four held-out VAL recordings. The stride-5 run returned 74.0% English and 77.9% Telugu validation character error rates with language restriction. On TRAIN, it reached 0.4% English and 0.0% Telugu CER with default decoding. The held-out results are based on two clips per language. Audio and model weights are distributed separately from this source tree.
+
+## Optional pretrained bilingual demo
+
+Install FFmpeg and the optional Python dependencies. Use a local Whisper Small
+checkpoint and a local copy of the [Swecha Gonthuka ASR model](https://huggingface.co/swechatelangana/swecha-gonthuka-asr).
+The demo takes model paths as arguments and processes recordings locally.
+
+```sh
+python -m pip install -r requirements-pretrained.txt
+python bilingual_demo.py --language en --audio "$ENGLISH_AUDIO" --whisper-checkpoint "$WHISPER_CHECKPOINT"
+python bilingual_demo.py --language te --audio "$TELUGU_AUDIO" --swecha-model-dir "$SWECHA_MODEL_DIR"
+python bilingual_demo.py --whisper-checkpoint "$WHISPER_CHECKPOINT" --swecha-model-dir "$SWECHA_MODEL_DIR"
+```
+
+Set the variables to your local files and model directory. The first two
+commands print only the transcript. The last command evaluates both languages
+against the supplied VAL manifest. WAV and M4A inputs are supported.
+
+On the same four local validation clips, Whisper Small reached 1.4% English
+CER and Swecha Gonthuka reached 1.5% Telugu CER. Each language had two clips
+and one punctuation edit. These scores are a small local comparison with the
+from-scratch baseline. Fresh demonstration recordings were scored separately.
+
+The demo also reports CER after removing Unicode punctuation from both the
+reference and the prediction. It keeps exact CER and displays the original
+decoded transcripts. Both languages scored 0.0% with punctuation ignored on
+these four clips.
