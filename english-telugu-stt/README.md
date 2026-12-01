@@ -50,3 +50,8 @@ On the same four local validation clips, Whisper Small reached 1.4% English
 CER and Swecha Gonthuka reached 1.5% Telugu CER. Each language had two clips
 and one punctuation edit. These scores are a small local comparison with the
 from-scratch baseline. Fresh demonstration recordings were scored separately.
+
+The demo also reports CER after removing Unicode punctuation from both the
+reference and the prediction. It keeps exact CER and displays the original
+decoded transcripts. Both languages scored 0.0% with punctuation ignored on
+these four clips.

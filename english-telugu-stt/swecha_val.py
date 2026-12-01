@@ -7,6 +7,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCTC, AutoProcessor
 
+from demo_scoring import punctuation_ignored_counts
 from stt import distance, load_split
 
 
@@ -49,6 +50,7 @@ def main():
         print(transcribe(args.audio, processor, model) or "(empty)")
         return
     errors = characters = 0
+    plain_errors = plain_characters = 0
     rows, _ = load_split("val")
     for path, expected, language in rows:
         if language != "te":
@@ -57,6 +59,9 @@ def main():
         edits = distance(expected, predicted)
         errors += edits
         characters += len(expected)
+        edits_without_punctuation, length_without_punctuation = punctuation_ignored_counts(expected, predicted)
+        plain_errors += edits_without_punctuation
+        plain_characters += length_without_punctuation
         print(f"{path.name} ({language})")
         print(f"  Expected:  {expected}")
         print(f"  Predicted: {predicted or '(empty)'}")
@@ -64,6 +69,8 @@ def main():
     if not characters:
         parser.error("The VAL manifest contains no Telugu references")
     print(f"Telugu validation CER: {errors / characters:.1%}")
+    if plain_characters:
+        print(f"Telugu CER ignoring punctuation: {plain_errors / plain_characters:.1%}")
 
 
 if __name__ == "__main__":

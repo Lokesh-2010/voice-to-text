@@ -7,6 +7,7 @@ import unicodedata
 
 import torch
 
+from demo_scoring import punctuation_ignored_counts
 from stt import distance, load_split
 
 
@@ -44,6 +45,7 @@ def main():
                 parser.error(f"The VAL manifest has no {args.language} recordings")
     model = whisper.load_model(str(args.checkpoint), device="cpu")
     errors, characters = Counter(), Counter()
+    plain_errors, plain_characters = Counter(), Counter()
     for path, expected, language in rows:
         decoding = {"beam_size": 5, "sample_len": 40} if language == "te" else {}
         result = model.transcribe(
@@ -58,6 +60,9 @@ def main():
         edits = distance(expected, predicted)
         errors[language] += edits
         characters[language] += len(expected)
+        edits_without_punctuation, length_without_punctuation = punctuation_ignored_counts(expected, predicted)
+        plain_errors[language] += edits_without_punctuation
+        plain_characters[language] += length_without_punctuation
         print(f"{path.name} ({language})")
         print(f"  Expected:  {expected}")
         print(f"  Predicted: {predicted or '(empty)'}")
@@ -66,6 +71,8 @@ def main():
         print(f"  CER: {edits / len(expected):.1%}", flush=True)
     for language in sorted(characters):
         print(f"{language} validation CER: {errors[language] / characters[language]:.1%}")
+        if plain_characters[language]:
+            print(f"{language} CER ignoring punctuation: {plain_errors[language] / plain_characters[language]:.1%}")
 
 
 if __name__ == "__main__":
